@@ -1,0 +1,18 @@
+{
+  "customers": [
+    {
+      "api_key": "nw-test-key-001",
+      "customer_id": "northwind",
+      "name": "Northwind Traders",
+      "rate_limit_per_minute": 1000,
+      "tier": "Enterprise"
+    },
+    {
+      "api_key": "acme-test-key-001",
+      "customer_id": "acme",
+      "name": "Acme Retail",
+      "rate_limit_per_minute": 100,
+      "tier": "Growth"
+    }
+  ]
+}

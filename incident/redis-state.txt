@@ -1,0 +1,35 @@
+Redis state snapshot — exported 2026-11-28 14:30:07 UTC (redis-cli, db 0)
+
+$ redis-cli --scan --pattern 'rl:*'
+rl:tier_limit:northwind
+rl:tier_limit:acme
+rl:count:northwind:202611281430
+rl:count:acme:202611281430
+rl:audit:northwind
+rl:audit:acme
+
+$ redis-cli GET rl:tier_limit:northwind
+"100"
+$ redis-cli TTL rl:tier_limit:northwind
+(integer) 80117
+
+$ redis-cli GET rl:tier_limit:acme
+"100"
+$ redis-cli TTL rl:tier_limit:acme
+(integer) 80117
+
+$ redis-cli GET rl:count:northwind:202611281430
+"342"
+$ redis-cli TTL rl:count:northwind:202611281430
+(integer) 41
+
+$ redis-cli GET rl:count:acme:202611281430
+"57"
+$ redis-cli TTL rl:count:acme:202611281430
+(integer) 41
+
+$ redis-cli LLEN rl:audit:northwind
+(integer) 1000
+
+$ redis-cli LLEN rl:audit:acme
+(integer) 214
