@@ -27,7 +27,6 @@ import redis
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
-from starlette.concurrency import run_in_threadpool
 
 CUSTOMERS_FILE = Path(__file__).with_name("customers.json")
 
@@ -70,10 +69,15 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self.redis = redis_client
         self.customers_by_key = load_customers()
 
-
     def _resolve_limit(self, customer: dict) -> int:
-        """Return the customer's per-minute limit from the registry."""
-        return int(customer["rate_limit_per_minute"])
+        """Resolve a customer's per-minute limit, using the Redis cache."""
+        key = TIER_LIMIT_KEY.format(customer_id=customer["customer_id"])
+        cached = self.redis.get(key)
+        if cached is not None:
+            return int(cached)
+        limit = int(customer["rate_limit_per_minute"])
+        self.redis.set(key, limit, ex=TIER_LIMIT_CACHE_TTL)
+        return limit
 
     async def dispatch(self, request: Request, call_next):
         if request.url.path in EXEMPT_PATHS or not request.url.path.startswith("/v1/"):
@@ -89,7 +93,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         customer_id = customer["customer_id"]
         limit = self._resolve_limit(customer)
 
-        await run_in_threadpool(_legacy_compliance_check, customer_id)
+        _legacy_compliance_check(customer_id)
 
         window = datetime.now(timezone.utc).strftime("%Y%m%d%H%M")
         count_key = COUNT_KEY.format(customer_id=customer_id, window=window)
