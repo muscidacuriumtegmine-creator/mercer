@@ -19,7 +19,7 @@ import redis
 REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
 
 SEED_ENTRIES = {
-    "northwind": 100,
+    "northwind": 1000,
     "acme": 100,
 }
 TTL_SECONDS = 82800  # 23 hours
