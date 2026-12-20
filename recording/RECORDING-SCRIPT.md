@@ -46,6 +46,9 @@ Symptoms se shuru karo — cause pehle mat batao, diagnosis karke dikhao.
 - _legacy_compliance_check ki call hatao: "Ab main dispatch function me hoon, yahan se synchronous audit ki call hata raha hoon, kyunki audit entry Redis me pehle se likhi jaati hai aur 120 millisecond ki neend sirf latency hai."
 - File > Save: "Main rate_limit.py ko File menu se save kar raha hoon."
 - Diff dikhao, bolo kya-kya badla aur kyun, sirf yehi do jagah.
+- Ab tests folder me nayi file test_tier_upgrade.py banao: "Ab main tests folder me hoon, aur ek nayi test file test_tier_upgrade.py haath se likh raha hoon, taaki ye bug dobara aaye to test pakad le."
+- Test ki har line type karo aur bolo kyun: fake Redis kyun, stale 100 kyun daala, registry 1000 kyun, pehla assert kya prove karta hai, cache refresh wala assert kyun, Acme wala doosra test kyun.
+- File > Save: "Main test_tier_upgrade.py ko File menu se save kar raha hoon."
 
 ## 29:00-33:00 Verify (terminal)
 - Bolo: "Ab main Visual Studio ke terminal me hoon, aur poora test suite chala raha hoon."
