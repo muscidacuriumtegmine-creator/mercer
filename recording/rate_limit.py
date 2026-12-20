@@ -70,32 +70,21 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self.customers_by_key = load_customers()
 
     def _resolve_limit(self, customer: dict) -> int:
-        # DELETED: """Resolve a customer's per-minute limit, using the Redis cache."""
-        #   Why deleted: old docstring treated the cache as truth; registry is truth.
-        # ADD: docstring below explains registry = source of truth, cache = copy.
-        """Resolve a customer's per-minute limit.
-
-        The customer registry is the source of truth. The Redis value is
-        only a cache: if it disagrees with the registry (for example after
-        a plan upgrade), refresh it instead of enforcing the stale limit.
-        """
+        # """Resolve a customer's per-minute limit, using the Redis cache."""  # DELETED: old docstring treated cache as truth; registry is truth
+        """Resolve a customer's per-minute limit.  # ADD: new docstring, registry = source of truth
+        The customer registry is the source of truth. The Redis value is  # ADD: explains cache is only a copy
+        only a cache: if it disagrees with the registry (for example after  # ADD: plan upgrade case named
+        a plan upgrade), refresh it instead of enforcing the stale limit.  # ADD: refresh, do not enforce stale limit
+        """  # ADD: docstring end
         key = TIER_LIMIT_KEY.format(customer_id=customer["customer_id"])
-        # DELETED:
-        #   cached = self.redis.get(key)
-        #   if cached is not None:
-        #       return int(cached)
-        #   Why deleted: THIS was the bug. Stale cached limit (100) returned
-        #   without ever checking the registry, so upgraded customer (1000)
-        #   got false 429 at 300-400 req/min.
-        # ADD: read correct limit from registry FIRST, because it is truth.
-        limit = int(customer["rate_limit_per_minute"])
-        # ADD: then check cache; refresh it if empty or different from registry.
-        cached = self.redis.get(key)
-        if cached is None or int(cached) != limit:
-            # ADD: refresh stale cache so next request sees correct limit.
-            self.redis.set(key, limit, ex=TIER_LIMIT_CACHE_TTL)
-        # ADD: always return registry limit, never the stale cached one.
-        return limit
+        # cached = self.redis.get(key)  # DELETED: cache read first, before registry check
+        # if cached is not None:  # DELETED: any cached value was trusted blindly
+        #     return int(cached)  # DELETED: THE BUG - stale limit 100 returned, registry never checked, false 429
+        limit = int(customer["rate_limit_per_minute"])  # ADD: correct limit from registry first, it is source of truth
+        cached = self.redis.get(key)  # ADD: cache read after registry, only to compare
+        if cached is None or int(cached) != limit:  # ADD: refresh when cache empty or stale after upgrade
+            self.redis.set(key, limit, ex=TIER_LIMIT_CACHE_TTL)  # ADD: write correct limit back to cache
+        return limit  # ADD: always return registry limit, never stale cached one
 
     async def dispatch(self, request: Request, call_next):
         if request.url.path in EXEMPT_PATHS or not request.url.path.startswith("/v1/"):
@@ -111,10 +100,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         customer_id = customer["customer_id"]
         limit = self._resolve_limit(customer)
 
-        # DELETED: _legacy_compliance_check(customer_id)
-        #   Why deleted: slept 0.12s on every request, pushed p95 to
-        #   450-500ms vs 300ms SLA. Audit entry is still written to
-        #   Redis below, so compliance data is kept.
+        # _legacy_compliance_check(customer_id)  # DELETED: slept 0.12s every request, p95 450-500ms vs 300ms SLA; audit entry still written to Redis below
 
         window = datetime.now(timezone.utc).strftime("%Y%m%d%H%M")
         count_key = COUNT_KEY.format(customer_id=customer_id, window=window)
