@@ -97,7 +97,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         customer_id = customer["customer_id"]
         limit = self._resolve_limit(customer)
 
-        _legacy_compliance_check(customer_id)
+        # Synchronous legacy audit removed: it slept 0.12s on every
+        # request and broke the p95 latency SLA. The audit entry is
+        # still written to Redis below, so compliance data is kept.
 
         window = datetime.now(timezone.utc).strftime("%Y%m%d%H%M")
         count_key = COUNT_KEY.format(customer_id=customer_id, window=window)
