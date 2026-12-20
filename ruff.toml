@@ -1,0 +1,7 @@
+# The project's venv runs Python 3.9, so Ruff must not suggest 3.11+ features
+# such as datetime.UTC.
+target-version = "py39"
+
+[lint]
+# Don't ask to rewrite str.format() calls as f-strings.
+ignore = ["UP032"]
